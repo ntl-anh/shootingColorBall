@@ -11,6 +11,7 @@ public class AdsManager : MonoBehaviour
     int _levelsSinceAd;
     int _levelsUntilAd;
     bool _initialized;
+    bool _bannerRequested;
 
     private void Awake()
     {
@@ -44,25 +45,18 @@ public class AdsManager : MonoBehaviour
         if (rewardedAds != null)
             rewardedAds.LoadAd();
         LoadInterstitial();
-        // The banner stays up from the main menu through every level (this object survives scene changes).
-        showBanner();
+        if (_bannerRequested)
+            showBanner();
     }
 
     void OnInitFailed(LevelPlayInitError error)
     {
         Debug.Log($"LevelPlay initialization failed: {error.ErrorCode} - {error.ErrorMessage}");
-        // Typically no network at launch: keep trying so ads appear once the connection is back.
-        Invoke(nameof(RetryInit), 15f);
-    }
-
-    void RetryInit()
-    {
-        if (!_initialized)
-            LevelPlay.Init(Config.AndroidAppKey);
     }
 
     public void showBanner()
     {
+        _bannerRequested = true;
         if (_initialized && bannerAdExample != null)
             bannerAdExample.ShowBannerAd();
     }
