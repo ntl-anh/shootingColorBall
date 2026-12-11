@@ -21,7 +21,7 @@ public class AdsManager : MonoBehaviour
             return;
         }
         Ins = this;
-        _levelsUntilAd = Random.Range(2, 4);
+        _levelsUntilAd = Random.Range(4, 6);
         DontDestroyOnLoad(gameObject);
         InitializeAds();
     }
@@ -85,14 +85,14 @@ public class AdsManager : MonoBehaviour
         _interstitial.LoadAd();
     }
 
-    // Call once each time a level ends (win or lose). Shows an ad every 2-3 finished levels.
+    // Call once each time a level ends (win or time out). Shows an ad every 4-5 finished levels.
     public void OnLevelEnded()
     {
         _levelsSinceAd++;
         if (_levelsSinceAd < _levelsUntilAd) return;
         if (!_initialized || _interstitial == null || !_interstitial.IsAdReady()) return;
         _levelsSinceAd = 0;
-        _levelsUntilAd = Random.Range(2, 4);
+        _levelsUntilAd = Random.Range(4, 6);
         _interstitial.ShowAd();
     }
 

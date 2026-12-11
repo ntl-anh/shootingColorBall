@@ -164,7 +164,6 @@ public class GameManager : MonoBehaviour
         if (once || ShotInFlight || !CalmGameUI.Instance) yield break;
         foreach (var cannon in FindObjectsByType<Shootcolor>(FindObjectsSortMode.None)) if (cannon.canShoot) yield break;
         CalmGameUI.Instance.ShowStuck();
-        if (AdsManager.Ins) AdsManager.Ins.OnLevelEnded();
     }
     IEnumerator CompleteAfterCelebration()
     {
