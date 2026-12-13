@@ -5,6 +5,8 @@
     xmlns:tools="http://schemas.android.com/tools">
     <uses-feature android:name="android.hardware.screen.portrait" android:required="false" tools:node="replace" />
     <application>
+        <!-- AdMob app ID, required by the LevelPlay AdMob adapter (the app crashes at start without it). -->
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-4167419378948267~2877395332" />
         <activity android:name="com.unity3d.player.UnityPlayerActivity"
                   android:theme="@style/UnityThemeSelector">
             <intent-filter>
