@@ -96,24 +96,33 @@ public class ShootBall : MonoBehaviour
                 _particle.transform.rotation = Quaternion.Euler(-90, 0, 0);
         }
     }
+    // A corner can turn the ball while it already overlaps a cube of its new lane. OnTriggerEnter has then already
+    // fired (and was rejected as a neighbouring lane), so keep checking while the two overlap.
+    void OnTriggerStay(Collider other)
+    {
+        PaintCube(other);
+    }
+    readonly HashSet<GameObject> painted = new HashSet<GameObject>();
+    void PaintCube(Collider other)
+    {
+        if (other.gameObject.tag != "cube" || painted.Contains(other.gameObject)) return;
+        // Ignore decorative/reference cubes outside the playable board.
+        if (!GameManager.instance || !GameManager.instance._cubes.Contains(other.gameObject)) return;
+        // Only paint cubes in this shot's own lane; a neighbouring row/column must never be touched.
+        Vector3 offset = other.transform.position - transform.position;
+        float sideways = isleft || isright ? Mathf.Abs(offset.z) : Mathf.Abs(offset.x);
+        if (sideways > LaneTolerance) return;
+        painted.Add(other.gameObject);
+        other.gameObject.GetComponent<MeshRenderer>().material.color = gameObject.GetComponent<MeshRenderer>().material.color;
+        other.gameObject.name = gameObject.name;
+        var color = GetComponent<MeshRenderer>().material.color;
+        GameFeel.Burst(other.transform.position, color);
+        GameFeel.Bounce(other.transform);
+        GameManager.instance.RegisterHit(other.gameObject);
+    }
     public void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject.tag == "cube")
-        {
-            // Ignore decorative/reference cubes outside the playable board.
-            if (!GameManager.instance || !GameManager.instance._cubes.Contains(other.gameObject)) return;
-            // Only paint cubes in this shot's own lane; a neighbouring row/column must never be touched.
-            Vector3 offset = other.transform.position - transform.position;
-            float sideways = isleft || isright ? Mathf.Abs(offset.z) : Mathf.Abs(offset.x);
-            if (sideways > LaneTolerance) return;
-            other.gameObject.GetComponent<MeshRenderer>().material.color = gameObject.GetComponent<MeshRenderer>().material.color;
-            other.gameObject.name = gameObject.name;
-            var color = GetComponent<MeshRenderer>().material.color;
-            GameFeel.Burst(other.transform.position, color);
-            GameFeel.Bounce(other.transform);
-            GameManager.instance.RegisterHit(other.gameObject);
-        }
-
+        PaintCube(other);
 
         if (other.gameObject.tag == "Left")
         {
